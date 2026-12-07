@@ -7,7 +7,19 @@ A minimal starting point for a [Laravel Rust](https://laravel.com/rust) package,
 2. Run `./configure.sh` and answer the prompts. It fills in your crate name, service provider name, environment variable prefix, author details, and description, asks whether the package ships migrations, views, or assets, removes what you don't need, then removes itself.
 3. Run `cargo test`.
 
-The skeleton contains a service provider, a configuration section read from environment variables, one route, and integration tests in `tests/package.rs`. Optionally, it also contains:
+The skeleton contains a service provider, a configuration section read from environment variables, one route, and integration tests in `tests/package.rs`. Its `src` directory follows the [layout of a Laravel Rust application](https://laravel.com/rust/docs/structure), so each kind of code has one place to live:
+
+| Path | What it holds |
+| --- | --- |
+| `src/lib.rs` | Module declarations and the package's public exports. |
+| `src/provider.rs` | The service provider, which only registers the package's parts with the application. |
+| `src/config.rs` | Configuration sections, read from environment variables. |
+| `src/routes/` | Route files, one function per route group. |
+| `src/http/handlers/` | Route handlers, one module per resource. |
+
+Add a module for each new kind of code as an application would, such as `src/http/middleware/`, `src/console/`, `src/services/`, or `src/models/`, and declare it in `src/lib.rs`.
+
+Optionally, it also contains:
 
 - **Migrations:** `database/migrations`, `build.rs`, and the `database` feature, tested against in-memory SQLite.
 - **Views:** `resources/views` registered under the package's namespace, with a page route.
