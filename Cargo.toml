@@ -1,0 +1,23 @@
+[package]
+name = "laravel-skeleton"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+description = ":package_description"
+authors = [":author_name <:author_email>"]
+license = "MIT"
+readme = "README.md"
+repository = "https://github.com/:vendor_slug/laravel-skeleton"
+keywords = ["laravel"]
+include = ["src/**", "Cargo.toml", "README.md", "LICENSE.md"]
+
+[dependencies]
+# Keep default features off so installing this package doesn't force Inertia or
+# MiniJinja onto every application. Enable only the features your package uses,
+# such as "database" if it ships migrations.
+laravel-rust = { version = "0.2", default-features = false }
+
+# Features only your tests need (such as "minijinja" to render `.html` views)
+# go here, so they're never pulled into applications that install the package.
+# [dev-dependencies]
+# laravel-rust = { version = "0.2", default-features = false, features = ["minijinja"] }
