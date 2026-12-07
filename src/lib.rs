@@ -3,7 +3,16 @@
 use laravel::config::{Config, Env, Section};
 use laravel::container::{Container, Registrar};
 use laravel::foundation::ServiceProvider;
+// <views>
+use laravel::view::{View, data, view};
+// </views>
 
+// <migrations>
+// Embeds every migration in `database/migrations`. `build.rs` makes Cargo
+// rebuild when a migration is added or renamed.
+laravel::db::migrations!(fn migrations = "database/migrations");
+
+// </migrations>
 /// The package's configuration, read from environment variables.
 ///
 /// Applications can override any field in their `with_config` callback:
@@ -38,7 +47,28 @@ impl ServiceProvider for SkeletonServiceProvider {
 
         app.routing().web(|route| {
             route.get("/skeleton", greeting);
+            // <views>
+            route.get("/skeleton/welcome", welcome);
+            // </views>
         });
+        // <views>
+
+        // Render with `view("skeleton::welcome", ..)`. Applications can
+        // override a view at `resources/views/vendor/skeleton/welcome.html`.
+        app.views()
+            .namespace("skeleton", laravel::embed!("resources/views"));
+        // </views>
+        // <assets>
+
+        // Served at `/vendor/skeleton/<path>`; link them with
+        // `vendor_asset("skeleton", "app.css")`.
+        app.routing().assets("skeleton", laravel::embed!("public"));
+        // </assets>
+        // <migrations>
+
+        // Runs alongside the application's migrations in filename order.
+        app.migrations().add(migrations());
+        // </migrations>
     }
 
     async fn boot(&self, _app: &Container) -> laravel::Result<()> {
@@ -52,3 +82,13 @@ impl ServiceProvider for SkeletonServiceProvider {
 pub async fn greeting(config: Section<SkeletonConfig>) -> String {
     config.greeting.clone()
 }
+// <views>
+
+/// `GET /skeleton/welcome`: the greeting rendered in a page.
+pub async fn welcome(config: Section<SkeletonConfig>) -> View {
+    view(
+        "skeleton::welcome",
+        data! { greeting => config.greeting.clone() },
+    )
+}
+// </views>

@@ -4,10 +4,16 @@
 A minimal starting point for a [Laravel Rust](https://laravel.com/rust) package, following the [package development guide](https://laravel.com/rust/docs/packages).
 
 1. Click **Use this template** on GitHub (or clone this repository) to create your package's repository.
-2. Run `./configure.sh` and answer the prompts. It fills in your crate name, service provider name, environment variable prefix, author details, and description, then removes itself.
+2. Run `./configure.sh` and answer the prompts. It fills in your crate name, service provider name, environment variable prefix, author details, and description, asks whether the package ships migrations, views, or assets, removes what you don't need, then removes itself.
 3. Run `cargo test`.
 
-The skeleton contains a service provider, a configuration section read from environment variables, one route, and integration tests in `tests/package.rs`. Delete what you don't need and add views, assets, migrations, and commands as described in the guide.
+The skeleton contains a service provider, a configuration section read from environment variables, one route, and integration tests in `tests/package.rs`. Optionally, it also contains:
+
+- **Migrations:** `database/migrations`, `build.rs`, and the `database` feature, tested against in-memory SQLite.
+- **Views:** `resources/views` registered under the package's namespace, with a page route.
+- **Assets:** `public` served at `/vendor/<namespace>/`.
+
+The optional parts are wrapped in `<migrations>`, `<views>`, and `<assets>` marker comments, which the configure script removes.
 <!--/delete-->
 # laravel-skeleton
 
@@ -29,6 +35,14 @@ Application::configure()
         providers.add(laravel_skeleton::SkeletonServiceProvider);
     })
 ```
+<!-- <migrations> -->
+
+Then run the package's migrations along with your application's:
+
+```shell
+laravel migrate
+```
+<!-- </migrations> -->
 
 ## Configuration
 
@@ -44,6 +58,18 @@ Application::configure()
         config.section_mut::<laravel_skeleton::SkeletonConfig>().greeting = "Hi!".into();
     })
 ```
+<!-- <views> -->
+
+## Views
+
+The package's views are registered under the `skeleton` namespace. To customise one, copy it to `resources/views/vendor/skeleton/` in your application, such as `resources/views/vendor/skeleton/welcome.html`.
+<!-- </views> -->
+<!-- <assets> -->
+
+## Assets
+
+The package's assets are served from `/vendor/skeleton/`. To replace one, put your own file in your application's `public/vendor/skeleton/` directory.
+<!-- </assets> -->
 
 ## Testing
 

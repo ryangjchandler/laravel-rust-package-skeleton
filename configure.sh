@@ -60,8 +60,29 @@ ask studly_name "Type prefix (gives ${crate_name}'s XServiceProvider and XConfig
 env_default=$(upper "$(kebab "$studly_name" | tr '-' '_')")
 ask env_prefix "Environment variable prefix" "$env_default" '^[A-Z][A-Z0-9_]*$' "Uppercase letters, numbers, and underscores, such as INVOICES."
 
+# ask_yn VAR "Question" "y|n"
+ask_yn() {
+    local var=$1 question=$2 default=$3 prompt answer
+    [[ $default == y ]] && prompt="Y/n" || prompt="y/N"
+    while true; do
+        read -r -p "$question [$prompt]: " answer || true
+        answer=$(lower "${answer:-$default}")
+        case $answer in
+            y | yes) printf -v "$var" 1; return ;;
+            n | no) printf -v "$var" ''; return ;;
+        esac
+        echo "  Answer y or n." >&2
+    done
+}
+
+ask_yn keep_migrations "Does the package ship database migrations?" n
+ask_yn keep_views "Does the package ship views?" n
+ask_yn keep_assets "Does the package ship assets (CSS, JavaScript, images)?" n
+
 crate_ident=$(printf '%s' "$crate_name" | tr '-' '_')
 slug=$(kebab "$studly_name")
+snake=$(printf '%s' "$slug" | tr '-' '_')
+yesno() { [[ -n $1 ]] && echo yes || echo no; }
 
 cat <<EOF
 
@@ -73,6 +94,9 @@ cat <<EOF
   Author:           $author_name <$author_email>
   Repository:       https://github.com/$vendor_slug/$crate_name
   Description:      $package_description
+  Migrations:       $(yesno "$keep_migrations")$([[ -n $keep_migrations ]] && echo " (table ${snake}_greetings)")
+  Views:            $(yesno "$keep_views")$([[ -n $keep_views ]] && echo " (namespace $slug)")
+  Assets:           $(yesno "$keep_assets")$([[ -n $keep_assets ]] && echo " (served at /vendor/$slug/)")
 
 EOF
 
@@ -84,10 +108,26 @@ fi
 
 export CRATE_NAME=$crate_name CRATE_IDENT=$crate_ident STUDLY_NAME=$studly_name \
     ENV_PREFIX=$env_prefix SLUG=$slug AUTHOR_NAME=$author_name AUTHOR_EMAIL=$author_email \
-    VENDOR_SLUG=$vendor_slug PACKAGE_DESCRIPTION=$package_description YEAR=$(date +%Y)
+    VENDOR_SLUG=$vendor_slug PACKAGE_DESCRIPTION=$package_description YEAR=$(date +%Y) \
+    SNAKE=$snake KEEP_MIGRATIONS=$keep_migrations KEEP_VIEWS=$keep_views KEEP_ASSETS=$keep_assets
 
-# One pass per file, longest placeholders first, so a replaced value is never
-# replaced again (for example a crate name that itself contains "skeleton").
+# Remove the files of the parts you don't need.
+[[ -n $keep_migrations ]] || rm -rf build.rs database
+[[ -n $keep_views ]] || rm -rf resources
+[[ -n $keep_assets ]] || rm -rf public
+
+# Give the example migration your table name and today's timestamp.
+if [[ -n $keep_migrations ]]; then
+    mv database/migrations/*_create_skeleton_greetings_table.rs \
+        "database/migrations/$(date -u +%Y_%m_%d_%H%M%S)_create_${snake}_greetings_table.rs"
+fi
+
+# Each optional part is wrapped in marker comment lines, such as
+# `// <views>` ... `// </views>`. Kept parts lose only the marker lines; other
+# parts are removed along with everything between their markers.
+#
+# Then one replacement pass per file, longest placeholders first, so a replaced
+# value is never replaced again (for example a crate name containing "skeleton").
 find . -type f \
     -not -path './.git/*' -not -path './target/*' -not -name 'configure.sh' -not -name 'Cargo.lock' \
     -print0 | xargs -0 perl -0pi -e '
@@ -95,6 +135,7 @@ find . -type f \
             %map = (
                 "laravel-skeleton"     => $ENV{CRATE_NAME},
                 "laravel_skeleton"     => $ENV{CRATE_IDENT},
+                "skeleton_greetings"   => "$ENV{SNAKE}_greetings",
                 "Skeleton"             => $ENV{STUDLY_NAME},
                 "SKELETON"             => $ENV{ENV_PREFIX},
                 "skeleton"             => $ENV{SLUG},
@@ -106,7 +147,16 @@ find . -type f \
             );
         }
         s/<!--delete-->.*?<!--\/delete-->\n//s;
-        s/(laravel-skeleton|laravel_skeleton|Skeleton|SKELETON|skeleton|:author_name|:author_email|:vendor_slug|:package_description|:year)/$map{$1}/g;
+        my $c = qr/^[ \t]*(?:#|\/\/|\{#|<!--)[ \t]*/m;
+        for my $part (qw(migrations views assets)) {
+            if ($ENV{"KEEP_" . uc $part}) {
+                s/$c<\/?$part>[^\n]*\n//g;
+            } else {
+                s/$c<$part>[^\n]*\n.*?$c<\/$part>[^\n]*\n//gs;
+            }
+        }
+        s/features = \[\n\] \}/features = [] }/g;
+        s/(laravel-skeleton|laravel_skeleton|skeleton_greetings|Skeleton|SKELETON|skeleton|:author_name|:author_email|:vendor_slug|:package_description|:year)/$map{$1}/g;
     '
 
 rm -f Cargo.lock configure.sh
