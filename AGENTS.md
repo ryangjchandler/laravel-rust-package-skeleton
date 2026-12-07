@@ -5,6 +5,7 @@ This repository is a template that people turn into their own package by running
 
 - `configure.sh` replaces these placeholders everywhere outside `.git/` and `target/`: `laravel-skeleton`, `laravel_skeleton`, `skeleton_greetings`, `Skeleton`, `SKELETON`, `skeleton`, `:author_name`, `:author_email`, `:vendor_slug`, `:package_description`, and `:year`. Write `skeleton` only where the package's name belongs; in any other sense it would become the package's name too.
 - Code for an optional part sits between marker lines such as `// <views>` and `// </views>`, using `#`, `//`, `{#`, or `<!--` comments to suit the file. Each marker must be on a line of its own, because `configure.sh` removes whole marker lines when the part is kept, and everything from the opening to the closing marker when it isn't. A part's whole files and directories are deleted in `configure.sh` instead (`database/` and `.agents/skills/adding-migrations/` for migrations, `resources/` for views, `public/` for assets).
+- Edit skills in `.agents/skills/`. `.claude/skills` is a symlink to it so Claude Code finds the same skills.
 - Text between `<!--delete-->` and `<!--/delete-->`, like this section, exists only in the template. `configure.sh` removes the first such block in each file.
 - The template itself keeps every optional part, so `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, and `cargo test` must pass here, as CI checks.
 
