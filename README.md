@@ -25,6 +25,8 @@ Optionally, it also contains:
 - **Views:** `resources/views` registered under the package's namespace, with a page route.
 - **Assets:** `public` served at `/vendor/<namespace>/`.
 
+It also comes ready for coding agents. `AGENTS.md` (imported by `CLAUDE.md`) describes the layout, the package's naming and feature rules, and the checks to run. Skills in `.agents/skills/` walk through adding routes, commands, configuration, and migrations, and releasing to crates.io. The configure script fills in your names in these too.
+
 The optional parts are wrapped in `<migrations>`, `<views>`, and `<assets>` marker comments, which the configure script removes.
 <!--/delete-->
 # laravel-skeleton

@@ -112,7 +112,7 @@ export CRATE_NAME=$crate_name CRATE_IDENT=$crate_ident STUDLY_NAME=$studly_name 
     SNAKE=$snake KEEP_MIGRATIONS=$keep_migrations KEEP_VIEWS=$keep_views KEEP_ASSETS=$keep_assets
 
 # Remove the files of the parts you don't need.
-[[ -n $keep_migrations ]] || rm -rf build.rs database
+[[ -n $keep_migrations ]] || rm -rf build.rs database .agents/skills/adding-migrations
 [[ -n $keep_views ]] || rm -rf resources
 [[ -n $keep_assets ]] || rm -rf public
 
