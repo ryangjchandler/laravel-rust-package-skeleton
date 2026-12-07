@@ -1,3 +1,28 @@
+<!--delete-->
+# Maintaining this template
+
+This repository is a template that people turn into their own package by running `./configure.sh`. The rest of this file and the skills in `.agents/skills/` are written for those packages, so read them as describing the generated output. When you change the template itself, these rules apply:
+
+- `configure.sh` replaces these placeholders everywhere outside `.git/` and `target/`: `laravel-skeleton`, `laravel_skeleton`, `skeleton_greetings`, `Skeleton`, `SKELETON`, `skeleton`, `:author_name`, `:author_email`, `:vendor_slug`, `:package_description`, and `:year`. Write `skeleton` only where the package's name belongs; in any other sense it would become the package's name too.
+- Code for an optional part sits between marker lines such as `// <views>` and `// </views>`, using `#`, `//`, `{#`, or `<!--` comments to suit the file. Each marker must be on a line of its own, because `configure.sh` removes whole marker lines when the part is kept, and everything from the opening to the closing marker when it isn't. A part's whole files and directories are deleted in `configure.sh` instead (`database/` and `.agents/skills/adding-migrations/` for migrations, `resources/` for views, `public/` for assets).
+- Text between `<!--delete-->` and `<!--/delete-->`, like this section, exists only in the template. `configure.sh` removes the first such block in each file.
+- The template itself keeps every optional part, so `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, and `cargo test` must pass here, as CI checks.
+
+Every generated package must compile and pass its tests on the first try, so after changing anything `configure.sh` touches, configure a copy with all parts and with none, and run the checks in each:
+
+```shell
+for parts in "y y y" "n n n"; do
+    dir=$(mktemp -d)/laravel-example && mkdir -p "$dir"
+    git ls-files -z | tar --null -T - -cf - | tar -xf - -C "$dir"
+    set -- $parts
+    (cd "$dir" && printf 'Jane Doe\njane@example.com\njane-doe\n\nAn example package.\n\n\n%s\n%s\n%s\ny\n' "$1" "$2" "$3" | ./configure.sh &&
+        ! grep -rnE 'skeleton|Skeleton|SKELETON|:author_|:vendor_|:package_|:year|<(/?)(migrations|views|assets)>|delete-->' . &&
+        cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test)
+done
+```
+
+Also try the combination your change affects, such as views without assets. New files must be committed (or `git add`ed) before this copy includes them.
+<!--/delete-->
 # laravel-skeleton
 
 A Laravel Rust package: a library crate that an application installs with `cargo add laravel-skeleton` and activates by adding `laravel_skeleton::SkeletonServiceProvider` in its `src/app.rs`. The package guide is https://laravel.com/rust/docs/packages. The framework's docs for the exact version this crate uses are in Cargo's registry at `~/.cargo/registry/src/*/laravel-rust-<version>/docs/`; read those instead of answering from memory, because the framework is young and changes between minor versions.
