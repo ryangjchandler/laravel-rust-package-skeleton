@@ -29,7 +29,7 @@ include = [
 [dependencies]
 # Keep default features off so installing this package doesn't force Inertia or
 # MiniJinja onto every application. Enable only the features your package uses.
-laravel-rust = { version = "0.2", default-features = false, features = [
+laravel-rust = { version = "0.3", default-features = false, features = [
     # <migrations>
     "database",
     # </migrations>
@@ -38,7 +38,7 @@ laravel-rust = { version = "0.2", default-features = false, features = [
 # Features only your tests need go here, so they're never pulled into
 # applications that install the package.
 [dev-dependencies]
-laravel-rust = { version = "0.2", default-features = false, features = [
+laravel-rust = { version = "0.3", default-features = false, features = [
     # <views>
     # Renders the package's `.html` views; applications bring their own engine.
     "minijinja",

@@ -11,9 +11,9 @@ The package's migrations are files in `database/migrations/`. `laravel::db::migr
 2. Each file defines one `migrate` function:
 
 ```rust
-use laravel::db::AnyTransaction;
+use laravel::db::Transaction;
 
-pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .create("skeleton_invoices", |table| {
             table.id();
