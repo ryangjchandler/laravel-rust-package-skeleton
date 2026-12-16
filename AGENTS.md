@@ -33,7 +33,7 @@ A Laravel Rust package: a library crate that an application installs with `cargo
 `src/` follows the layout of a Laravel Rust application, so put each kind of code where an application would:
 
 - `src/lib.rs`: only `mod` declarations and the public exports. Declare every new module here; Rust silently skips a file no `mod` line names, so `discover` never sees its commands, services, or config sections.
-- `src/provider.rs`: `SkeletonServiceProvider`. It only registers the package's parts with the application; logic goes in the modules below.
+- `src/provider.rs`: `SkeletonServiceProvider`. It only registers the package's parts with the application; logic goes in the modules below. To split a large package into several providers, add them from its `providers` method, so applications still register only `SkeletonServiceProvider`.
 - `src/config.rs`: `#[derive(Section)]` configuration structs, read from `SKELETON_*` environment variables.
 - `src/routes/web.rs`: route files, one `pub fn routes(route: &mut Router)` per route group, registered in the provider.
 - `src/http/handlers/`: route handlers, one module per resource, such as `handlers::invoices::{index, show, store}`.
